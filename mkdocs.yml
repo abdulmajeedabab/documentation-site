@@ -51,6 +51,7 @@ extra_css:
   - stylesheets/theme.css
   - stylesheets/effect.css
   - stylesheets/styling.css
+  - stylesheets/reading.css
 extra_javascript:
   - assets/stylesheets/home.js
 markdown_extensions:
@@ -66,3 +67,5 @@ markdown_extensions:
 plugins:
   - mkdocs-pdf
   - search
+hooks:
+  - hooks/radio.py
