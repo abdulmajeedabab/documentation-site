@@ -1,0 +1,120 @@
+/* Used only by the pages in chapters 1 and 2. */
+.md-typeset {
+  --rt-green: #346747;
+  --rt-atc: #e9f3ec;
+  --rt-text: #1f6b3a;
+  --rt-line: #c9d3cc;
+}
+[data-md-color-scheme="slate"] .md-typeset {
+  --rt-atc: #22382a;
+  --rt-text: #8fd6a6;
+  --rt-line: #46524a;
+}
+
+/* Position label in front of each section */
+.md-typeset h2:is(.rt-del, .rt-gnd, .rt-twr)::before {
+  content: "DEL";
+  display: inline-block;
+  margin-right: .5em;
+  padding: .15em .5em;
+  border-radius: .2rem;
+  background: var(--rt-green);
+  color: #fff;
+  font-size: .6em;
+  font-weight: 700;
+  letter-spacing: .06em;
+  vertical-align: .2em;
+}
+
+.md-typeset h2.rt-gnd::before { content: "GND"; }
+.md-typeset h2.rt-twr::before { content: "TWR"; }
+
+/* Airport tabs */
+.rt-tabs { display: flex; flex-wrap: wrap; margin-top: 1rem; border-bottom: 1px solid var(--rt-line); }
+.rt-tabs button {
+  margin-bottom: -1px;
+  padding: .4rem .5rem;
+  border-bottom: 3px solid transparent;
+  color: inherit;
+  font: inherit;
+  font-size: .66rem;
+  opacity: .75;
+  cursor: pointer;
+}
+.rt-tabs button:hover { opacity: 1; }
+.rt-tabs button[aria-pressed="true"] { border-color: var(--rt-green); color: var(--rt-text); font-weight: 700; opacity: 1; }
+.rt-tools button {
+  padding: .3rem .8rem;
+  border: 1px solid var(--rt-green);
+  border-radius: .2rem;
+  color: var(--rt-text);
+  font: inherit;
+  font-size: .7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rt-tools button[aria-pressed="true"] { background: var(--rt-green); color: #fff; }
+
+/* Call tables: controller always left */
+.md-typeset table:has(.rt-atc) { width: 100%; font-size: .72rem; line-height: 1.55; }
+.md-typeset table:has(.rt-atc) td { padding: .6rem .8rem; }
+.md-typeset table:has(.rt-atc) :is(th, td):first-child { width: 2.6rem; min-width: 0; padding-right: .3rem; }
+.md-typeset table:has(.rt-atc) td:first-child { color: var(--rt-text); font-weight: 700; }
+.md-typeset table:has(.rt-atc) :is(th, td):not(:first-child) { width: 50%; }
+.md-typeset table:has(.rt-atc) td:nth-child(2) {
+  background: var(--rt-atc);
+  font-weight: 600;
+}
+.md-typeset var { color: var(--rt-text); font-style: normal; font-weight: 700; }
+.md-typeset table mark { background: #ffd9d6; color: #8c1d18; }
+
+/* Letter and number tables: two pairs per row */
+.md-typeset table:has(.rt-key) { width: 100%; font-size: .72rem; }
+.md-typeset table:has(.rt-key) :is(th, td) { min-width: 0; padding: .4rem .6rem; }
+.md-typeset table:has(.rt-key) :is(th, td):nth-child(odd) { width: 12%; }
+.md-typeset table:has(.rt-key) td:nth-child(odd) { color: var(--rt-text); font-weight: 700; }
+.md-typeset table:has(.rt-key) td:nth-child(even) { background: var(--rt-atc); }
+
+.rt-speller { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+.rt-speller input {
+  width: 9rem;
+  padding: .4rem .6rem;
+  border: 1px solid var(--rt-green);
+  border-radius: .2rem;
+  background: var(--md-default-bg-color);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.rt-speller output { color: var(--rt-text); font-weight: 700; }
+
+/* Practice mode: controller cells stay hidden until clicked */
+.rt-practice .rt-say:not(.rt-seen) { cursor: pointer; }
+.rt-practice .rt-say:not(.rt-seen),
+.rt-practice .rt-say:not(.rt-seen) * { color: transparent !important; user-select: none; }
+.md-typeset.md-typeset .rt-hint { display: none; color: var(--md-default-fg-color--light) !important; font-style: italic; font-weight: 400; }
+.rt-practice .rt-say:not(.rt-seen) .rt-hint { display: block; }
+.rt-practice table:has(.rt-key) .rt-say:not(.rt-seen) > :not(.rt-hint) { display: none; }
+
+/* Still to check: shown only while SHOW_CHECKS is true in phraseology.js */
+.rt-checking .rt-check { background: #ffe88a; box-shadow: 0 0 0 .15rem #ffe88a; color: #1b1b1d; }
+.rt-practice .rt-say:not(.rt-seen) .rt-check { background: none; box-shadow: none; color: inherit; }
+.rt-checking .rt-check :is(var, strong) { color: inherit; }
+
+/* Phones: each call becomes a block, controller first */
+@media (max-width: 44em) {
+  .md-typeset table:has(.rt-atc) thead { display: none; }
+  .md-typeset table:has(.rt-atc) :is(tbody, tr, td) { display: block; }
+  .md-typeset table:has(.rt-atc) td,
+  .md-typeset table:has(.rt-atc) td:not(:first-child) { width: auto; border: 0; }
+  .md-typeset table:has(.rt-atc) td:first-child { width: auto; padding-bottom: 0; }
+  .md-typeset table:has(.rt-atc) td:first-child::before { content: "No. "; }
+  .md-typeset table:has(.rt-atc) td:empty { display: none; }
+  .md-typeset table:has(.rt-atc) td:nth-child(2)::before { content: "Controller"; display: block; color: var(--rt-text); font-size: .62rem; }
+  .md-typeset table:has(.rt-pilot) td:nth-child(3):not(:empty)::before { content: "Pilot"; display: block; font-size: .62rem; font-weight: 700; }
+  .md-typeset table:has(.rt-key) :is(th, td) { padding: .35rem .3rem; }
+  .md-typeset table:has(.rt-key) th:nth-child(odd) { font-size: 0; }
+  .md-typeset table:has(.rt-key) em { display: block; }
+  .md-typeset table:has(.rt-word) td:nth-child(2)::before { content: none; }
+}
