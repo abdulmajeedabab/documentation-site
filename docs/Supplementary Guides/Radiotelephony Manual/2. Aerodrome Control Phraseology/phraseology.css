@@ -1,120 +1,104 @@
-/* Used only by the pages in chapters 1 and 2. */
-.md-typeset {
-  --rt-green: #346747;
-  --rt-atc: #e9f3ec;
-  --rt-text: #1f6b3a;
-  --rt-line: #c9d3cc;
-}
-[data-md-color-scheme="slate"] .md-typeset {
-  --rt-atc: #22382a;
-  --rt-text: #8fd6a6;
-  --rt-line: #46524a;
-}
+/* phraseology pages, chapter 1 and 2 */
 
-/* Position label in front of each section */
-.md-typeset h2:is(.rt-del, .rt-gnd, .rt-twr)::before {
-  content: "DEL";
-  display: inline-block;
-  margin-right: .5em;
-  padding: .15em .5em;
-  border-radius: .2rem;
-  background: var(--rt-green);
-  color: #fff;
-  font-size: .6em;
-  font-weight: 700;
-  letter-spacing: .06em;
-  vertical-align: .2em;
-}
+.md-typeset { --rt-green: #346747; --rt-atc: #e9f3ec; --rt-text: #1f6b3a; --rt-line: #c9d3cc; }
+[data-md-color-scheme="slate"] .md-typeset { --rt-atc: #22382a; --rt-text: #8fd6a6; --rt-line: #46524a; }
 
+/* DEL GND TWR next to the headings */
+.md-typeset h2:is(.rt-del, .rt-gnd, .rt-twr)::before { content: "DEL"; display: inline-block; margin-right: .5em; padding: .15em .5em; border-radius: .2rem; background: var(--rt-green); color: #fff; font-size: .6em; font-weight: 700; letter-spacing: .06em; vertical-align: .2em; }
 .md-typeset h2.rt-gnd::before { content: "GND"; }
 .md-typeset h2.rt-twr::before { content: "TWR"; }
 
-/* Airport tabs */
+/* airport tabs and practice button */
 .rt-tabs { display: flex; flex-wrap: wrap; margin-top: 1rem; border-bottom: 1px solid var(--rt-line); }
-.rt-tabs button {
-  margin-bottom: -1px;
-  padding: .4rem .5rem;
-  border-bottom: 3px solid transparent;
-  color: inherit;
-  font: inherit;
-  font-size: .66rem;
-  opacity: .75;
-  cursor: pointer;
-}
+.rt-tabs button { margin-bottom: -1px; padding: .4rem .5rem; border-bottom: 3px solid transparent; color: inherit; font: inherit; font-size: .66rem; opacity: .75; cursor: pointer; }
 .rt-tabs button:hover { opacity: 1; }
 .rt-tabs button[aria-pressed="true"] { border-color: var(--rt-green); color: var(--rt-text); font-weight: 700; opacity: 1; }
-.rt-tools button {
-  padding: .3rem .8rem;
-  border: 1px solid var(--rt-green);
-  border-radius: .2rem;
-  color: var(--rt-text);
-  font: inherit;
-  font-size: .7rem;
-  font-weight: 700;
-  cursor: pointer;
-}
+.rt-tools button { padding: .3rem .8rem; border: 1px solid var(--rt-green); border-radius: .2rem; color: var(--rt-text); font: inherit; font-size: .7rem; font-weight: 700; cursor: pointer; }
 .rt-tools button[aria-pressed="true"] { background: var(--rt-green); color: #fff; }
 
-/* Call tables: controller always left */
+/* tables */
 .md-typeset table:has(.rt-atc) { width: 100%; font-size: .72rem; line-height: 1.55; }
 .md-typeset table:has(.rt-atc) td { padding: .6rem .8rem; }
 .md-typeset table:has(.rt-atc) :is(th, td):first-child { width: 2.6rem; min-width: 0; padding-right: .3rem; }
 .md-typeset table:has(.rt-atc) td:first-child { color: var(--rt-text); font-weight: 700; }
 .md-typeset table:has(.rt-atc) :is(th, td):not(:first-child) { width: 50%; }
-.md-typeset table:has(.rt-atc) td:nth-child(2) {
-  background: var(--rt-atc);
-  font-weight: 600;
-}
+.md-typeset table:has(.rt-atc) td:nth-child(2) { background: var(--rt-atc); font-weight: 600; }
 .md-typeset var { color: var(--rt-text); font-style: normal; font-weight: 700; }
 .md-typeset table mark { background: #ffd9d6; color: #8c1d18; }
 
-/* Letter and number tables: two pairs per row */
+/* format line */
+.md-typeset .rt-format { margin: 1em 0 -.4em; padding-left: .7rem; border-left: .15rem solid var(--rt-green); font-size: .68rem; line-height: 1.6; }
+.md-typeset .rt-format b { margin-right: .35em; color: var(--rt-text); }
+
+/* 2A OR 2B */
+.md-typeset .rt-option { display: block; color: var(--rt-text); font-size: .62rem; font-weight: 700; }
+.md-typeset tr:has(.rt-or) { position: relative; }
+.md-typeset .rt-or::before { content: "OR"; position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); padding: .1rem .6rem; border-radius: 1rem; background: var(--rt-green); color: #fff; font-size: .6rem; font-weight: 700; line-height: 1.5; }
+
+/* colored words */
+.md-typeset :is(.rt-focus, .rt-blue, .rt-orange) { padding: .1em .4em; border-radius: .2rem; background: var(--rt-green); color: #fff; font-weight: 700; white-space: nowrap; }
+.md-typeset .rt-blue { background: #1558b0; }
+.md-typeset .rt-orange { background: #b84a00; }
+
+/* letters and numbers */
 .md-typeset table:has(.rt-key) { width: 100%; font-size: .72rem; }
 .md-typeset table:has(.rt-key) :is(th, td) { min-width: 0; padding: .4rem .6rem; }
 .md-typeset table:has(.rt-key) :is(th, td):nth-child(odd) { width: 12%; }
 .md-typeset table:has(.rt-key) td:nth-child(odd) { color: var(--rt-text); font-weight: 700; }
 .md-typeset table:has(.rt-key) td:nth-child(even) { background: var(--rt-atc); }
-
 .rt-speller { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
-.rt-speller input {
-  width: 9rem;
-  padding: .4rem .6rem;
-  border: 1px solid var(--rt-green);
-  border-radius: .2rem;
-  background: var(--md-default-bg-color);
-  color: inherit;
-  font: inherit;
-  font-weight: 700;
-  text-transform: uppercase;
-}
+.rt-speller input { width: 9rem; padding: .4rem .6rem; border: 1px solid var(--rt-green); border-radius: .2rem; background: var(--md-default-bg-color); color: inherit; font: inherit; font-weight: 700; text-transform: uppercase; }
 .rt-speller output { color: var(--rt-text); font-weight: 700; }
 
-/* Practice mode: controller cells stay hidden until clicked */
-.rt-practice .rt-say:not(.rt-seen) { cursor: pointer; }
-.rt-practice .rt-say:not(.rt-seen),
-.rt-practice .rt-say:not(.rt-seen) * { color: transparent !important; user-select: none; }
+/* practice mode */
 .md-typeset.md-typeset .rt-hint { display: none; color: var(--md-default-fg-color--light) !important; font-style: italic; font-weight: 400; }
+.rt-practice .rt-say:not(.rt-seen) { cursor: pointer; }
+.rt-practice .rt-say:not(.rt-seen), .rt-practice .rt-say:not(.rt-seen) * { color: transparent !important; user-select: none; }
 .rt-practice .rt-say:not(.rt-seen) .rt-hint { display: block; }
+.rt-practice .rt-say:not(.rt-seen) .rt-option { color: var(--rt-text) !important; }
+.rt-practice .rt-say:not(.rt-seen) :is(.rt-focus, .rt-blue, .rt-orange) { background: none; }
 .rt-practice table:has(.rt-key) .rt-say:not(.rt-seen) > :not(.rt-hint) { display: none; }
 
-/* Still to check: shown only while SHOW_CHECKS is true in phraseology.js */
+/* yellow marks */
 .rt-checking .rt-check { background: #ffe88a; box-shadow: 0 0 0 .15rem #ffe88a; color: #1b1b1d; }
-.rt-practice .rt-say:not(.rt-seen) .rt-check { background: none; box-shadow: none; color: inherit; }
 .rt-checking .rt-check :is(var, strong) { color: inherit; }
+.rt-practice .rt-say:not(.rt-seen) .rt-check { background: none; box-shadow: none; }
 
-/* Phones: each call becomes a block, controller first */
+/* SOP links */
+.md-typeset a.rt-panel { padding: .1em .55em; border: 1px solid var(--rt-green); border-radius: 1rem; color: var(--rt-text); font-size: .9em; font-weight: 700; white-space: nowrap; }
+.md-typeset a.rt-panel:is(:hover, :focus-visible) { background: var(--rt-green); color: #fff; }
+.md-typeset a.rt-panel abbr { border: 0; text-decoration: none; cursor: inherit; }
+.md-typeset a.rt-panel::after { content: "\2197\FE0E"; margin-left: .35em; }
+
+/* Continue Reading */
+.rt-back { position: fixed; z-index: 3; bottom: 1.2rem; left: 50%; transform: translateX(-50%); padding: .45rem 1rem; border-radius: 1.6rem; background: var(--rt-green); box-shadow: var(--md-shadow-z2); color: #fff; font-size: .75rem; font-weight: 700; line-height: 1.4; white-space: nowrap; cursor: pointer; }
+.rt-back[hidden] { display: none; }
+.rt-back:is(:hover, :focus-visible) { filter: brightness(1.2); }
+.md-typeset a.rt-returned { border-radius: .2rem; background: var(--rt-green); box-shadow: 0 0 0 .2rem var(--rt-green); color: #fff; }
+
+/* SOP window */
+.rt-dialog { width: min(46rem, 100% - 1.6rem); max-width: none; max-height: calc(100% - 3rem); padding: 0; border: 0; border-radius: .3rem; background: var(--md-default-bg-color); color: var(--md-typeset-color); box-shadow: var(--md-shadow-z3); }
+.rt-dialog[open] { display: flex; flex-direction: column; }
+.rt-dialog::backdrop { background: rgba(0, 0, 0, .5); }
+.rt-dialog > div { overflow: auto; overscroll-behavior: contain; padding: 0 1.2rem; }
+.rt-dialog form { padding: .6rem; border-top: 1px solid var(--rt-line); text-align: center; }
+.rt-dialog .rt-back { position: static; transform: none; }
+
+/* no back to top */
+.md-top { display: none; }
+
+/* phones */
 @media (max-width: 44em) {
   .md-typeset table:has(.rt-atc) thead { display: none; }
   .md-typeset table:has(.rt-atc) :is(tbody, tr, td) { display: block; }
-  .md-typeset table:has(.rt-atc) td,
-  .md-typeset table:has(.rt-atc) td:not(:first-child) { width: auto; border: 0; }
-  .md-typeset table:has(.rt-atc) td:first-child { width: auto; padding-bottom: 0; }
+  .md-typeset table:has(.rt-atc) td:nth-child(n) { width: auto; border: 0; }
+  .md-typeset table:has(.rt-atc) td:first-child { padding-bottom: 0; }
   .md-typeset table:has(.rt-atc) td:first-child::before { content: "No. "; }
   .md-typeset table:has(.rt-atc) td:empty { display: none; }
   .md-typeset table:has(.rt-atc) td:nth-child(2)::before { content: "Controller"; display: block; color: var(--rt-text); font-size: .62rem; }
   .md-typeset table:has(.rt-pilot) td:nth-child(3):not(:empty)::before { content: "Pilot"; display: block; font-size: .62rem; font-weight: 700; }
+  .md-typeset table:has(.rt-word) td:nth-child(2)::before { content: none; }
   .md-typeset table:has(.rt-key) :is(th, td) { padding: .35rem .3rem; }
   .md-typeset table:has(.rt-key) th:nth-child(odd) { font-size: 0; }
   .md-typeset table:has(.rt-key) em { display: block; }
-  .md-typeset table:has(.rt-word) td:nth-child(2)::before { content: none; }
 }

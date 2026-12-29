@@ -1,16 +1,11 @@
-/* Airport tabs and practice button for the phraseology pages in chapters 1 and 2.
-   To correct an example, change the airport's line below. Values come from the
-   phraseology in each airport's SOP: Delivery, Ground and Tower. */
+// phraseology pages, chapter 1 and 2
 
-/* Yellow "still to check" marks. Set to false before publishing to hide them all.
-   To clear one, remove the <span class="rt-check"> around it in the page. */
+// yellow marks, set to false before publishing
 const SHOW_CHECKS = true;
 
-const NAMES = {
-  OEJN: "Jeddah", OERK: "Riyadh", OEDF: "Dammam",
-  OEMA: "Madinah", OEGS: "Gassim", OEGN: "Jazan",
-};
+const NAMES = { OEJN: "Jeddah", OERK: "Riyadh", OEDF: "Dammam", OEMA: "Madinah", OEGS: "Gassim", OEGN: "Jazan" };
 
+// from the SOPs
 const EXAMPLES = {
   clearance: {
     OEJN: { station: "Jeddah Clearance", stand: "44", dest: "Riyadh", route: "as filed", dep: "EGREP2W departure", rwy: "34C", climb: "6000" },
@@ -28,11 +23,11 @@ const EXAMPLES = {
     OEGS: { station: "Gassim Ground", stand: "G1", face: "south", twy: "Alpha" },
   },
   landing: {
-    OEJN: { exit: "M6", wind: "340", rwy: "34R" },
-    OERK: { exit: "A4", wind: "340", rwy: "33L" },
-    OEDF: { exit: "B4", wind: "340", rwy: "34L" },
-    OEMA: { exit: "J4", wind: "340", rwy: "35" },
-    OEGS: { exit: "A1", wind: "140", rwy: "15" },
+    OEJN: { exit: "after vacating, follow M4X Arrival Taxi Route", wind: "340", rwy: "34R" },
+    OERK: { exit: "plan to vacate A4", wind: "340", rwy: "33L" },
+    OEDF: { exit: "plan to vacate B4", wind: "340", rwy: "34L" },
+    OEMA: { exit: "plan to vacate J4", wind: "340", rwy: "35" },
+    OEGS: { exit: "plan to vacate A1", wind: "140", rwy: "15" },
   },
   handoff: {
     OEJN: { station: "Jeddah Approach", freq: "124.0" },
@@ -43,106 +38,249 @@ const EXAMPLES = {
   },
 };
 
-/* Airport tabs */
-const tabs = document.querySelector(".rt-tabs");
+const find = (s) => document.querySelector(s);
+const all = (s) => [...document.querySelectorAll(s)];
+const make = (tag, name, text = "") => {
+  const el = document.createElement(tag);
+  el.className = name;
+  el.textContent = text;
+  return el;
+};
+
+
+// table columns, by the name on top
+for (const th of all("article th")) {
+  if (th.textContent === "Controller") th.className = "rt-atc";
+  if (th.textContent === "Pilot") th.className = "rt-pilot";
+  if (th.textContent === "Word") th.className = th.parentNode.cells.length === 4 ? "rt-key" : "rt-atc rt-word";
+}
+
+
+// airport tabs
+const tabs = find(".rt-tabs");
 if (tabs) {
   const airports = EXAMPLES[tabs.dataset.set];
-  const show = (code) => {
-    for (const word of document.querySelectorAll("[data-v]")) {
-      word.textContent = airports[code][word.dataset.v];
+
+  // data-only = one airport, hides everything under it until the next heading
+  for (const start of all("[data-only]")) {
+    const part = make("div", "rt-only");
+    part.dataset.airport = start.dataset.only;
+    start.before(part);
+    while (part.nextElementSibling && !part.nextElementSibling.matches("h2, h3")) part.append(part.nextElementSibling);
+  }
+
+  const pick = (code) => {
+    for (const word of all("[data-v]")) {
+      const text = airports[code][word.dataset.v];
+      word.textContent = word.matches(".rt-start") ? text[0].toUpperCase() + text.slice(1) : text;
     }
-    for (const tab of tabs.children) {
-      tab.setAttribute("aria-pressed", String(tab.dataset.code === code));
-    }
+    for (const part of all(".rt-only")) part.hidden = part.dataset.airport !== code;
+    for (const tab of tabs.children) tab.ariaPressed = tab.dataset.code === code;
   };
-  for (const code of Object.keys(airports)) {
-    const tab = document.createElement("button");
-    tab.type = "button";
+
+  for (const code in airports) {
+    const tab = make("button", "");
     tab.dataset.code = code;
     tab.innerHTML = `<b>${code}</b> ${NAMES[code]}`;
-    tab.addEventListener("click", () => show(code));
+    tab.onclick = () => pick(code);
     tabs.append(tab);
   }
-  show("OEJN");
+  pick("OEJN");
 }
 
-/* Practice button: hide the controller's words until you click them */
-const tools = document.querySelector(".rt-tools");
-if (tools) {
-  for (const heading of document.querySelectorAll("th .rt-atc, th .rt-key")) {
-    const column = heading.closest("th").cellIndex;
-    for (const row of heading.closest("table").tBodies[0].rows) {
-      const cell = row.cells[column];
-      if (!cell.textContent.trim()) continue;
-      const hint = document.createElement("span");
-      hint.className = "rt-hint";
-      hint.textContent = "Say it, then click to check";
-      cell.prepend(hint);
-      cell.classList.add("rt-say");
-      cell.addEventListener("click", () => cell.classList.add("rt-seen"));
-    }
+
+// practice button
+for (const th of all(".rt-atc, .rt-key")) {
+  for (const row of th.closest("table").tBodies[0].rows) {
+    const cell = row.cells[th.cellIndex];
+    if (!cell.textContent.trim()) continue;
+    const hint = make("span", "rt-hint", "Say it, then click to check");
+    const option = cell.querySelector(".rt-option");
+    if (option) option.after(hint);
+    else cell.prepend(hint);
+    cell.classList.add("rt-say");
+    cell.onclick = () => cell.classList.add("rt-seen");
   }
-  const side = document.querySelector(".rt-key") ? "words" : "controller side";
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = `Practise: hide the ${side}`;
-  button.setAttribute("aria-pressed", "false");
-  button.addEventListener("click", () => {
-    const on = document.body.classList.toggle("rt-practice");
-    button.setAttribute("aria-pressed", String(on));
-    button.textContent = on ? `Show the ${side}` : `Practise: hide the ${side}`;
-    document.querySelectorAll(".rt-seen").forEach((cell) => cell.classList.remove("rt-seen"));
-  });
-  tools.append(button);
 }
+const side = find(".rt-key") ? "words" : "controller side";
+const practice = make("button", "", `Practise: hide the ${side}`);
+practice.ariaPressed = false;
+practice.onclick = () => {
+  const on = document.body.classList.toggle("rt-practice");
+  practice.ariaPressed = on;
+  practice.textContent = on ? `Show the ${side}` : `Practise: hide the ${side}`;
+  for (const cell of all(".rt-seen")) cell.classList.remove("rt-seen");
+};
+find(".rt-tools").append(practice);
 
-/* Speller: reads the letter and number tables on the page */
-const speller = document.querySelector(".rt-speller");
+
+// 1.1.2.3 box
+// how many letters or numbers after the country
+const LIMIT = {};
+for (const c of "A6 A7 9K A4O JY OD YK YI EP 7O SU TC AP VT 4R S2 9N 8Q 5A TS 7T CN ST ET 5Y 5N EC OO SE LN EI CS LZ SX LX 9M 9V HS VH ZK ZS P4 VP".split(" ")) LIMIT[c] = 3;
+for (const c of "A9C OE PH HB OY OH HA SP PK VN JA HL F D I C M".split(" ")) LIMIT[c] = 4;
+for (const c of "B RP".split(" ")) LIMIT[c] = 5;
+
+// says what is wrong, empty if ok
+const wrong = (text) => {
+  // FAA
+  if (/^N./.test(text)) return /^N-?([1-9](\d{0,4}|\d{0,3}[A-HJ-NP-Z]|\d{0,2}[A-HJ-NP-Z]{2}))?$/.test(text) ? "" : "FAA limit: 5 characters after N. Start with 1 to 9. Only the last 1 or 2 can be letters, never I or O.";
+  if (/^HZ/.test(text)) return /^HZ-?[A-Z0-9]{0,4}$/.test(text) ? "" : "HZ limit: 3 or 4 letters or numbers.";
+  if (/^G[-A-Z]/.test(text)) return /^G-?[A-Z]{0,4}$/.test(text) ? "" : "G limit: 4 letters.";
+
+  const country = [3, 2, 1].map((n) => text.slice(0, n)).find((c) => LIMIT[c] && (c[1] || text.indexOf("-") < 2));
+  if (country) return new RegExp(`^${country}-?[A-Z0-9]{0,${LIMIT[country]}}$`).test(text) ? "" : `${country} limit: ${LIMIT[country]} letters or numbers after the country mark.`;
+
+  // anything else, 7 max
+  return /^([A-Z0-9]{0,7}|(?=.{0,8}$)[A-Z0-9]{1,3}-[A-Z0-9]{0,5})$/.test(text) ? "" : "ICAO limit: 7 letters and numbers, with one dash after the country mark.";
+};
+
+const speller = find(".rt-speller");
 if (speller) {
-  const spoken = {};
-  for (const heading of document.querySelectorAll("th .rt-key")) {
-    const column = heading.closest("th").cellIndex;
-    for (const row of heading.closest("table").tBodies[0].rows) {
-      const word = row.cells[column].querySelector("strong");
-      if (word) spoken[row.cells[column - 1].textContent.trim()] = word.textContent;
+  const words = {};
+  for (const th of all(".rt-key")) {
+    for (const row of th.closest("table").tBodies[0].rows) {
+      words[row.cells[th.cellIndex - 1].textContent] = row.cells[th.cellIndex].querySelector("strong")?.textContent;
     }
   }
-  const input = document.createElement("input");
-  input.value = "HZ-AGM";
-  input.maxLength = 20;
-  input.setAttribute("aria-label", "Text to spell");
-  const output = document.createElement("output");
-  const spell = () => {
-    output.textContent = [...input.value.toUpperCase()].map((c) => spoken[c]).filter(Boolean).join(" ");
+
+  const input = make("input", "");
+  const output = make("output", "");
+  const hint = make("small", "");
+  input.ariaLabel = "Text to spell";
+  hint.role = "status";
+  let last = "";
+
+  const spell = (typed) => {
+    let text = typed.replace(/[\u2010-\u2015\u2212]/g, "-").replace(/[^A-Z0-9-]/g, "");
+    hint.textContent = text.length < typed.length ? "Use only letters, numbers and one dash." : "";
+    while (wrong(text)) {
+      hint.textContent = wrong(text);
+      text = text.length === last.length + 1 ? last : text.slice(0, -1);
+    }
+    last = text;
+    output.textContent = [...text].map((c) => words[c]).filter(Boolean).join(" ");
+    return text;
   };
-  input.addEventListener("input", spell);
-  spell();
-  speller.append(input, output);
+
+  input.oninput = () => {
+    const typed = input.value.toUpperCase();
+    const at = input.selectionStart;
+    const text = spell(typed);
+    if (text === typed) return;
+    input.value = text;
+    input.setSelectionRange(at - typed.length + text.length, at - typed.length + text.length);
+  };
+  input.value = spell("HZ-AGM");
+  speller.append(input, output, hint);
 }
 
-/* List of everything still to check, at the top of the page */
-const checks = document.querySelectorAll(".rt-check");
+
+// list of what's still to check
+const checks = all(".rt-check");
 if (SHOW_CHECKS && checks.length) {
   document.body.classList.add("rt-checking");
-  const sections = new Map();
-  let heading = null;
-  for (const el of document.querySelectorAll(".md-typeset :is(h2, h3), .rt-check")) {
-    if (el.matches("h2, h3")) heading = el;
-    else sections.set(heading, el.dataset.why);
+  const list = {};
+  let title;
+  for (const el of all("article :is(h2, h3), .rt-check")) {
+    if (el.matches(".rt-check")) list[title.id] = `<li><a href="#${title.id}">${title.textContent}</a>: ${el.dataset.why}</li>`;
+    else title = el;
   }
-  const list = document.createElement("ol");
-  for (const [section, why] of sections) {
-    const link = document.createElement("a");
-    link.href = `#${section.id}`;
-    link.textContent = section.textContent;
-    const item = document.createElement("li");
-    item.append(link, `: ${why}`);
-    list.append(item);
-  }
-  const box = document.createElement("details");
-  box.className = "warning";
-  const title = document.createElement("summary");
-  title.textContent = `Still to check before publishing: ${sections.size}`;
-  box.append(title, list);
-  document.querySelector(".rt-tools").after(box);
+  const items = Object.values(list);
+  const box = make("details", "warning");
+  box.innerHTML = `<summary>Still to check before publishing: ${items.length}</summary><ol>${items.join("")}</ol>`;
+  find(".rt-tools").after(box);
 }
+
+
+// Continue Reading button, goes back to the link you clicked
+const back = make("button", "md-typeset rt-back", "\u21A9\uFE0E Continue Reading");
+back.hidden = true;
+document.body.append(back);
+
+const spots = [];
+let away = false;
+const topOf = (link) => link.getBoundingClientRect().top;
+const seen = ([link]) => topOf(link) > 100 && topOf(link) < innerHeight;
+const goTo = (link, top) => {
+  scrollBy({ top: topOf(link) - top, behavior: "instant" });
+  link.classList.add("rt-returned");
+  setTimeout(() => link.classList.remove("rt-returned"), 2000);
+};
+
+// coming from another page, like 1.1 to 2.1
+let { from, y } = sessionStorage;
+delete sessionStorage.from;
+if (from === location.pathname) {
+  scrollTo({ top: y, behavior: "instant" });
+  from = "";
+}
+back.hidden = !from;
+
+find("article").addEventListener("click", (e) => {
+  const link = e.target.closest("a[href]:not(.headerlink)");
+  if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (link.matches(".rt-panel")) {
+    e.preventDefault();
+    openSop(link).catch(() => location = link.href);
+  } else if (link.pathname === location.pathname) {
+    spots.push([link, topOf(link)]);
+    away = false;
+    back.hidden = false;
+  } else if (link.origin === location.origin) {
+    sessionStorage.from = location.pathname;
+    sessionStorage.y = scrollY;
+  }
+});
+
+const drop = () => {
+  do spots.pop(); while (spots.length && seen(spots.at(-1)));
+  away = false;
+  back.hidden = !spots.length && !from;
+};
+
+back.onclick = () => {
+  if (spots.length) {
+    goTo(...spots.at(-1));
+    drop();
+  } else {
+    sessionStorage.from = from;
+    location = from;
+  }
+};
+
+// hide it if you scroll back to the link yourself
+addEventListener("scroll", () => {
+  if (!spots.length) return;
+  if (!seen(spots.at(-1))) away = true;
+  else if (away) drop();
+});
+
+
+// opens the SOP section on top of the page
+const sop = make("dialog", "md-typeset rt-dialog");
+sop.innerHTML = `<div></div><form method="dialog"><button class="rt-back" autofocus>${back.textContent}</button></form>`;
+sop.onclick = (e) => { if (e.target === sop) sop.close(); };
+document.body.append(sop);
+
+const openSop = async (link) => {
+  const top = topOf(link);
+  const path = (a) => decodeURI(a.pathname).replaceAll(" ", "-");
+  const { href } = all(".md-nav a").find((a) => path(a) === path(link)) || link;
+
+  const page = new DOMParser().parseFromString(await (await fetch(href)).text(), "text/html");
+  const base = page.createElement("base");
+  base.href = href;
+  page.head.prepend(base);
+  for (const img of page.images) img.src = img.src;
+  for (const a of page.links) { a.href = a.href; a.target = "_blank"; }
+
+  let el = page.getElementById(link.hash.slice(1));
+  const section = [el];
+  while ((el = el.nextElementSibling) && !el.matches("h1, h2, h3, h4")) section.push(el);
+
+  sop.firstChild.replaceChildren(...section);
+  sop.onclose = () => goTo(link, top);
+  sop.showModal();
+  sop.firstChild.scrollTop = 0;
+};
