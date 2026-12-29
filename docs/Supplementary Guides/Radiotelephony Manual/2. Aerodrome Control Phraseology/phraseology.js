@@ -23,11 +23,8 @@ const EXAMPLES = {
     OEGS: { station: "Gassim Ground", stand: "G1", face: "south", twy: "Alpha" },
   },
   landing: {
-    OEJN: { exit: "after vacating, follow M4X Arrival Taxi Route", wind: "340", rwy: "34R" },
-    OERK: { exit: "plan to vacate A4", wind: "340", rwy: "33L" },
-    OEDF: { exit: "plan to vacate B4", wind: "340", rwy: "34L" },
-    OEMA: { exit: "plan to vacate J4", wind: "340", rwy: "35" },
-    OEGS: { exit: "plan to vacate A1", wind: "140", rwy: "15" },
+    OEJN: { exit: "M4", wind: "340", rwy: "34R" },
+    OERK: { exit: "A4", wind: "340", rwy: "33L" },
   },
   handoff: {
     OEJN: { station: "Jeddah Approach", freq: "124.0" },
@@ -61,20 +58,18 @@ const tabs = find(".rt-tabs");
 if (tabs) {
   const airports = EXAMPLES[tabs.dataset.set];
 
-  // data-only = one airport, hides everything under it until the next heading
-  for (const start of all("[data-only]")) {
-    const part = make("div", "rt-only");
-    part.dataset.airport = start.dataset.only;
+  // data-only = one airport, on a line it takes everything under it until the next heading
+  for (const start of all("p[data-only]")) {
+    const part = make("div", "");
+    part.dataset.only = start.dataset.only;
+    start.removeAttribute("data-only");
     start.before(part);
     while (part.nextElementSibling && !part.nextElementSibling.matches("h2, h3")) part.append(part.nextElementSibling);
   }
 
   const pick = (code) => {
-    for (const word of all("[data-v]")) {
-      const text = airports[code][word.dataset.v];
-      word.textContent = word.matches(".rt-start") ? text[0].toUpperCase() + text.slice(1) : text;
-    }
-    for (const part of all(".rt-only")) part.hidden = part.dataset.airport !== code;
+    for (const word of all("[data-v]")) word.textContent = airports[code][word.dataset.v];
+    for (const part of all("[data-only]")) part.hidden = part.dataset.only !== code;
     for (const tab of tabs.children) tab.ariaPressed = tab.dataset.code === code;
   };
 

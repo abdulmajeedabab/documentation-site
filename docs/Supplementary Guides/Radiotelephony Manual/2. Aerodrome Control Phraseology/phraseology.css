@@ -34,6 +34,7 @@
 .md-typeset .rt-option { display: block; color: var(--rt-text); font-size: .62rem; font-weight: 700; }
 .md-typeset tr:has(.rt-or) { position: relative; }
 .md-typeset .rt-or::before { content: "OR"; position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); padding: .1rem .6rem; border-radius: 1rem; background: var(--rt-green); color: #fff; font-size: .6rem; font-weight: 700; line-height: 1.5; }
+.md-typeset .rt-option[hidden], .md-typeset tr:has(.rt-or[hidden]) { display: none; }
 
 /* colored words */
 .md-typeset :is(.rt-focus, .rt-blue, .rt-orange) { padding: .1em .4em; border-radius: .2rem; background: var(--rt-green); color: #fff; font-weight: 700; white-space: nowrap; }
