@@ -3,7 +3,12 @@
 // yellow marks, set to false before publishing
 const SHOW_CHECKS = true;
 
-const NAMES = { OEJN: "Jeddah", OERK: "Riyadh", OEDF: "Dammam", OEMA: "Madinah", OEGS: "Gassim", OEGN: "Jazan" };
+// text next to the tab name
+const NAMES = {
+  OEJN: "Jeddah", OERK: "Riyadh", OEDF: "Dammam", OEMA: "Madinah", OEGS: "Gassim", OEGN: "Jazan",
+  "From controlled airspace": "(from Approach)", "Into controlled airspace": "(to Approach)",
+  "On track": "(route)", Via: "(entry point)", Direction: "(no approved point)",
+};
 
 // from the SOPs
 const EXAMPLES = {
@@ -33,6 +38,27 @@ const EXAMPLES = {
     OEMA: { station: "Madinah Approach", freq: "125.1" },
     OEGS: { station: "Gassim Approach", freq: "119.15" },
   },
+  arrival: {
+    "From uncontrolled airspace": { enter: "cleared to enter", call: "H-GM", alt: "2500" },
+    "From controlled airspace": { enter: "enter", call: "HZ-AGM", alt: "3500" },
+  },
+  transit: {
+    "From uncontrolled airspace": { enter: "cleared to transit", call: "H-KR" },
+    "From controlled airspace": { enter: "transit", call: "HZ-BKR" },
+  },
+  leaving: {
+    "Into uncontrolled airspace": { alt: "2500", format: "remain outside the control zone, monitor advisory 122.8", call: "remain outside the control zone, monitor advisory 122.8", back: "remaining outside the control zone, monitor advisory 122.8" },
+    "Into controlled airspace": { alt: "4000", format: "contact [approach] [frequency]", call: "contact <var>Riyadh Approach 120.0</var>", back: "<var>Riyadh Approach 120.0</var>" },
+  },
+  entry: {
+    "On track": { format: "on track [points]", from: "10 miles from Westgate", way: "on track <var>Westgate, Alpha</var>", report: "one mile from Westgate", next: "" },
+    Via: { format: "via [point]", from: "10 miles from Westgate", way: "via <var>Westgate</var>", report: "one mile from Westgate", next: "track direct <var>Alpha</var>, " },
+    Direction: { format: "via the [direction]", from: "10 miles southwest of the control zone", way: "via the <var>southwest</var>", report: "one mile from entering the control zone", next: "track direct <var>Alpha</var>, " },
+  },
+  contact: {
+    Exit: { format: "plan to vacate [exit]", plan: "plan to vacate <var>M4</var>" },
+    "Arrival taxi route": { format: "after vacating, follow [route] Arrival Taxi Route", plan: "after vacating, follow <var>M4X</var> Arrival Taxi Route" },
+  },
 };
 
 const find = (s) => document.querySelector(s);
@@ -49,38 +75,46 @@ const make = (tag, name, text = "") => {
 for (const th of all("article th")) {
   if (th.textContent === "Controller") th.className = "rt-atc";
   if (th.textContent === "Pilot") th.className = "rt-pilot";
+  if (th.textContent === "Say") th.className = "rt-spoken";
   if (th.textContent === "Word") th.className = th.parentNode.cells.length === 4 ? "rt-key" : "rt-atc rt-word";
 }
 
 
-// airport tabs
-const tabs = find(".rt-tabs");
-if (tabs) {
-  const airports = EXAMPLES[tabs.dataset.set];
+// takes everything until the next heading and puts it in a box
+const boxUp = (start) => {
+  const box = make("div", "");
+  start.before(box);
+  while (box.nextElementSibling && !box.nextElementSibling.matches("h2, h3")) box.append(box.nextElementSibling);
+  return box;
+};
 
-  // data-only = one airport, on a line it takes everything under it until the next heading
-  for (const start of all("p[data-only]")) {
-    const part = make("div", "");
-    part.dataset.only = start.dataset.only;
-    start.removeAttribute("data-only");
-    start.before(part);
-    while (part.nextElementSibling && !part.nextElementSibling.matches("h2, h3")) part.append(part.nextElementSibling);
-  }
+// data-only = shows for one tab, on a line it takes everything under it too
+for (const start of all("p[data-only]")) {
+  boxUp(start).dataset.only = start.dataset.only;
+  start.removeAttribute("data-only");
+}
 
-  const pick = (code) => {
-    for (const word of all("[data-v]")) word.textContent = airports[code][word.dataset.v];
-    for (const part of all("[data-only]")) part.hidden = part.dataset.only !== code;
-    for (const tab of tabs.children) tab.ariaPressed = tab.dataset.code === code;
+// tabs, each one changes only its own section
+for (const tabs of all(".rt-tabs")) {
+  const examples = EXAMPLES[tabs.dataset.set];
+  const box = boxUp(tabs);
+
+  const pick = (name) => {
+    for (const word of box.querySelectorAll("[data-v]")) word.innerHTML = examples[name][word.dataset.v] ?? word.innerHTML;
+    for (const part of box.querySelectorAll("[data-only]")) if (examples[part.dataset.only]) part.hidden = part.dataset.only !== name;
+    for (const tab of tabs.children) tab.ariaPressed = tab.name === name;
+    // count again, one line can be hidden
+    box.querySelectorAll("table:has(.rt-row) tbody tr:not(:has(.rt-row[hidden]))").forEach((row, i) => row.cells[0].textContent = i + 1);
   };
 
-  for (const code in airports) {
+  for (const name in examples) {
     const tab = make("button", "");
-    tab.dataset.code = code;
-    tab.innerHTML = `<b>${code}</b> ${NAMES[code]}`;
-    tab.onclick = () => pick(code);
+    tab.name = name;
+    tab.innerHTML = `<b>${name}</b> ${NAMES[name] || ""}`;
+    tab.onclick = () => pick(name);
     tabs.append(tab);
   }
-  pick("OEJN");
+  tabs.firstChild.click();
 }
 
 
@@ -272,7 +306,12 @@ const openSop = async (link) => {
 
   let el = page.getElementById(link.hash.slice(1));
   const section = [el];
-  while ((el = el.nextElementSibling) && !el.matches("h1, h2, h3, h4")) section.push(el);
+  // data-to = last section to show
+  let to = link.dataset.to;
+  while ((el = el.nextElementSibling) && (to || !el.matches("h1, h2, h3, h4"))) {
+    section.push(el);
+    if (el.id === to) to = "";
+  }
 
   sop.firstChild.replaceChildren(...section);
   sop.onclose = () => goTo(link, top);

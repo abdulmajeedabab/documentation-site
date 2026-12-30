@@ -8,33 +8,41 @@
 .md-typeset h2.rt-gnd::before { content: "GND"; }
 .md-typeset h2.rt-twr::before { content: "TWR"; }
 
-/* airport tabs and practice button */
+/* tabs and practice button */
 .rt-tabs { display: flex; flex-wrap: wrap; margin-top: 1rem; border-bottom: 1px solid var(--rt-line); }
 .rt-tabs button { margin-bottom: -1px; padding: .4rem .5rem; border-bottom: 3px solid transparent; color: inherit; font: inherit; font-size: .66rem; opacity: .75; cursor: pointer; }
 .rt-tabs button:hover { opacity: 1; }
 .rt-tabs button[aria-pressed="true"] { border-color: var(--rt-green); color: var(--rt-text); font-weight: 700; opacity: 1; }
+.rt-big { gap: .4rem; border: 0; }
+.rt-big + .rt-tabs { margin-top: .4rem; }
+.rt-big button, .rt-big button[aria-pressed="true"] { flex: 1; padding: .6rem; border: 1px solid var(--rt-green); border-radius: .2rem; font-size: .75rem; }
+.rt-big button[aria-pressed="true"] { background: var(--rt-green); color: #fff; }
 .rt-tools button { padding: .3rem .8rem; border: 1px solid var(--rt-green); border-radius: .2rem; color: var(--rt-text); font: inherit; font-size: .7rem; font-weight: 700; cursor: pointer; }
 .rt-tools button[aria-pressed="true"] { background: var(--rt-green); color: #fff; }
 
 /* tables */
-.md-typeset table:has(.rt-atc) { width: 100%; font-size: .72rem; line-height: 1.55; }
-.md-typeset table:has(.rt-atc) td { padding: .6rem .8rem; }
-.md-typeset table:has(.rt-atc) :is(th, td):first-child { width: 2.6rem; min-width: 0; padding-right: .3rem; }
-.md-typeset table:has(.rt-atc) td:first-child { color: var(--rt-text); font-weight: 700; }
+.md-typeset table:has(.rt-atc, .rt-spoken) { width: 100%; font-size: .72rem; line-height: 1.55; }
+.md-typeset table:has(.rt-atc, .rt-spoken) td { padding: .6rem .8rem; }
+.md-typeset table:has(.rt-atc, .rt-spoken) :is(th, td):first-child { width: 2.6rem; min-width: 0; padding-right: .3rem; }
+.md-typeset table:has(.rt-atc, .rt-spoken) td:first-child { color: var(--rt-text); font-weight: 700; }
 .md-typeset table:has(.rt-atc) :is(th, td):not(:first-child) { width: 50%; }
-.md-typeset table:has(.rt-atc) td:nth-child(2) { background: var(--rt-atc); font-weight: 600; }
-.md-typeset var { color: var(--rt-text); font-style: normal; font-weight: 700; }
+.md-typeset :is(table:has(.rt-atc) td:nth-child(2), table:has(.rt-spoken) td:nth-child(4)) { background: var(--rt-atc); font-weight: 600; }
+.md-typeset :is(var, table:has(.rt-atc) td em) { color: var(--rt-text); font-style: normal; font-weight: 700; }
 .md-typeset table mark { background: #ffd9d6; color: #8c1d18; }
 
 /* format line */
 .md-typeset .rt-format { margin: 1em 0 -.4em; padding-left: .7rem; border-left: .15rem solid var(--rt-green); font-size: .68rem; line-height: 1.6; }
 .md-typeset .rt-format b { margin-right: .35em; color: var(--rt-text); }
 
+/* capital letters, type it normally in the page */
+.md-typeset :is(.rt-format, table:has(.rt-atc) td:nth-child(2), table:has(.rt-pilot) td:nth-child(3), table:has(.rt-spoken) td:nth-child(4)) { text-transform: uppercase; }
+.md-typeset :is(.rt-format b, .rt-option, .rt-hint) { text-transform: none; }
+
 /* 2A OR 2B */
 .md-typeset .rt-option { display: block; color: var(--rt-text); font-size: .62rem; font-weight: 700; }
 .md-typeset tr:has(.rt-or) { position: relative; }
 .md-typeset .rt-or::before { content: "OR"; position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); padding: .1rem .6rem; border-radius: 1rem; background: var(--rt-green); color: #fff; font-size: .6rem; font-weight: 700; line-height: 1.5; }
-.md-typeset .rt-option[hidden], .md-typeset tr:has(.rt-or[hidden]) { display: none; }
+.md-typeset .rt-option[hidden], .md-typeset tr:has(:is(.rt-or, .rt-row)[hidden]) { display: none; }
 
 /* colored words */
 .md-typeset :is(.rt-focus, .rt-blue, .rt-orange) { padding: .1em .4em; border-radius: .2rem; background: var(--rt-green); color: #fff; font-weight: 700; white-space: nowrap; }
@@ -52,17 +60,18 @@
 .rt-speller output { color: var(--rt-text); font-weight: 700; }
 
 /* practice mode */
-.md-typeset.md-typeset .rt-hint { display: none; color: var(--md-default-fg-color--light) !important; font-style: italic; font-weight: 400; }
+.rt-hint { display: none; font-style: italic; font-weight: 400; }
+.rt-practice .rt-format { display: none; }
 .rt-practice .rt-say:not(.rt-seen) { cursor: pointer; }
 .rt-practice .rt-say:not(.rt-seen), .rt-practice .rt-say:not(.rt-seen) * { color: transparent !important; user-select: none; }
-.rt-practice .rt-say:not(.rt-seen) .rt-hint { display: block; }
-.rt-practice .rt-say:not(.rt-seen) .rt-option { color: var(--rt-text) !important; }
+.rt-practice .rt-say:not(.rt-seen) .rt-hint { display: block; color: var(--md-default-fg-color--light) !important; }
+.rt-practice .rt-say:not(.rt-seen) :is(.rt-option, .rt-option *) { color: var(--rt-text) !important; }
 .rt-practice .rt-say:not(.rt-seen) :is(.rt-focus, .rt-blue, .rt-orange) { background: none; }
 .rt-practice table:has(.rt-key) .rt-say:not(.rt-seen) > :not(.rt-hint) { display: none; }
 
 /* yellow marks */
 .rt-checking .rt-check { background: #ffe88a; box-shadow: 0 0 0 .15rem #ffe88a; color: #1b1b1d; }
-.rt-checking .rt-check :is(var, strong) { color: inherit; }
+.rt-checking .md-typeset .rt-check :is(var, em, strong) { color: inherit; }
 .rt-practice .rt-say:not(.rt-seen) .rt-check { background: none; box-shadow: none; }
 
 /* SOP links */
@@ -96,10 +105,11 @@
   .md-typeset table:has(.rt-atc) td:first-child { padding-bottom: 0; }
   .md-typeset table:has(.rt-atc) td:first-child::before { content: "No. "; }
   .md-typeset table:has(.rt-atc) td:empty { display: none; }
-  .md-typeset table:has(.rt-atc) td:nth-child(2)::before { content: "Controller"; display: block; color: var(--rt-text); font-size: .62rem; }
-  .md-typeset table:has(.rt-pilot) td:nth-child(3):not(:empty)::before { content: "Pilot"; display: block; font-size: .62rem; font-weight: 700; }
+  .md-typeset table:has(.rt-atc) td:nth-child(2)::before { content: "Controller"; display: block; color: var(--rt-text); font-size: .62rem; text-transform: none; }
+  .md-typeset table:has(.rt-pilot) td:nth-child(3):not(:empty)::before { content: "Pilot"; display: block; font-size: .62rem; font-weight: 700; text-transform: none; }
   .md-typeset table:has(.rt-word) td:nth-child(2)::before { content: none; }
   .md-typeset table:has(.rt-key) :is(th, td) { padding: .35rem .3rem; }
+  .md-typeset table:has(.rt-spoken) :is(th, td):nth-child(n) { min-width: 0; padding: .4rem .3rem; }
   .md-typeset table:has(.rt-key) th:nth-child(odd) { font-size: 0; }
   .md-typeset table:has(.rt-key) em { display: block; }
 }
