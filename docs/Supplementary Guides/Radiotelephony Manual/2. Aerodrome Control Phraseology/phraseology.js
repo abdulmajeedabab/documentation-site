@@ -39,7 +39,7 @@ const EXAMPLES = {
     OEGS: { station: "Gassim Approach", freq: "119.15" },
   },
   arrival: {
-    "From uncontrolled airspace": { enter: "cleared to enter", call: "H-GM", alt: "2500" },
+    "From uncontrolled airspace": { enter: "cleared to enter", call: "H-GM", alt: "3000" },
     "From controlled airspace": { enter: "enter", call: "HZ-AGM", alt: "3500" },
   },
   transit: {
@@ -47,7 +47,7 @@ const EXAMPLES = {
     "From controlled airspace": { enter: "transit", call: "HZ-BKR" },
   },
   leaving: {
-    "Into uncontrolled airspace": { alt: "2500", format: "remain outside the control zone, monitor advisory 122.8", call: "remain outside the control zone, monitor advisory 122.8", back: "remaining outside the control zone, monitor advisory 122.8" },
+    "Into uncontrolled airspace": { alt: "3000", format: "remain outside the control zone, monitor advisory 122.8", call: "remain outside the control zone, monitor advisory 122.8", back: "remaining outside the control zone, monitor advisory 122.8" },
     "Into controlled airspace": { alt: "4000", format: "contact [approach] [frequency]", call: "contact <var>Riyadh Approach 120.0</var>", back: "<var>Riyadh Approach 120.0</var>" },
   },
   entry: {
